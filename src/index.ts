@@ -10,9 +10,7 @@ import { tools, Tool } from "./tools.js";
 
 dotenv.config();
 
-if (!process.env.FRED_API_KEY) {
-  throw new Error("FRED_API_KEY environment variable is required");
-}
+// FRED_API_KEY is checked at runtime when tools are called, not at startup
 
 class FredServer {
   private server: Server;
@@ -58,7 +56,7 @@ class FredServer {
       CallToolRequestSchema,
       async (request) => {
         const tool = tools.find(t => t.name === request.params.name) as Tool;
-        
+
         if (!tool) {
           return {
             content: [{
@@ -71,7 +69,7 @@ class FredServer {
 
         try {
           const result = await tool.handler(request.params.arguments || {});
-          
+
           return {
             content: [{
               type: "text",
